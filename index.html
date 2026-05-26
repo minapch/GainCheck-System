@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GainCheck | Gym Management System</title>
+
+<style>
+:root {
+  --primary:#111827;
+  --accent:#2563eb;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --bg:#f3f4f6;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial, sans-serif;}
+
+body{
+  background:var(--bg);
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:240px;
+  background:var(--primary);
+  color:white;
+  padding:20px;
+}
+
+.sidebar h2{
+  margin-bottom:20px;
+  font-size:20px;
+}
+
+.sidebar a{
+  display:block;
+  color:#ddd;
+  text-decoration:none;
+  margin:12px 0;
+  padding:10px;
+  border-radius:8px;
+}
+
+.sidebar a:hover{
+  background:rgba(255,255,255,0.1);
+  color:white;
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  padding:20px;
+}
+
+.header{
+  background:white;
+  padding:15px 20px;
+  border-radius:12px;
+  margin-bottom:20px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.08);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.header h1{
+  font-size:22px;
+}
+
+/* DASHBOARD */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.06);
+  text-align:center;
+}
+
+.card h3{font-size:14px;color:#666;}
+.card p{font-size:22px;font-weight:bold;margin-top:8px;}
+
+/* BOXES */
+.container{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.box{
+  background:white;
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.06);
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
+
+button{
+  padding:8px 10px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+  margin:3px;
+}
+
+.add{background:var(--primary);color:white;width:100%;}
+.check{background:var(--accent);color:white;}
+.pay{background:var(--success);color:white;}
+.del{background:var(--danger);color:white;}
+
+li{
+  list-style:none;
+  padding:10px;
+  margin:8px 0;
+  background:#f9fafb;
+  border-radius:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.history{
+  max-height:200px;
+  overflow:auto;
+  font-size:12px;
+  background:#f9fafb;
+  padding:10px;
+  border-radius:8px;
+}
+
+@media(max-width:900px){
+  .cards{grid-template-columns:repeat(2,1fr);}
+  .container{grid-template-columns:1fr;}
+  body{flex-direction:column;}
+  .sidebar{width:100%;display:flex;justify-content:space-around;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>💪 GainCheck</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">Members</a>
+  <a href="#">Attendance</a>
+  <a href="#">Payments</a>
+  <a href="#">Reports</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="header">
+    <h1>Gym Management Dashboard</h1>
+    <small>Capstone System Prototype</small>
+  </div>
+
+  <!-- DASHCARDS -->
+  <div class="cards">
+    <div class="card"><h3>Total Members</h3><p id="total">0</p></div>
+    <div class="card"><h3>Check-ins</h3><p id="check">0</p></div>
+    <div class="card"><h3>Payments</h3><p id="pay">0</p></div>
+    <div class="card"><h3>Logs</h3><p id="logs">0</p></div>
+  </div>
+
+  <div class="container">
+
+    <!-- ADD MEMBER -->
+    <div class="box">
+      <h3>Add Member</h3>
+      <input id="name" placeholder="Enter member name"/>
+      <button class="add" onclick="addMember()">Add Member</button>
+    </div>
+
+    <!-- LIST -->
+    <div class="box">
+      <h3>Member List</h3>
+      <ul id="list"></ul>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="box">
+      <h3>Check-in History</h3>
+      <div class="history" id="checkHistory"></div>
+    </div>
+
+    <div class="box">
+      <h3>Payment History</h3>
+      <div class="history" id="payHistory"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let members=[];
+let check=[];
+let pay=[];
+
+function update(){
+  document.getElementById("total").innerText=members.length;
+  document.getElementById("check").innerText=check.length;
+  document.getElementById("pay").innerText=pay.length;
+  document.getElementById("logs").innerText=check.length+pay.length;
+}
+
+function render(){
+  let list=document.getElementById("list");
+  list.innerHTML="";
+
+  members.forEach(m=>{
+    let li=document.createElement("li");
+
+    let name=document.createElement("span");
+    name.innerText=m;
+
+    let actions=document.createElement("div");
+
+    let c=document.createElement("button");
+    c.innerText="Check In";
+    c.className="check";
+    c.onclick=()=>{
+      check.push(m+" - "+new Date().toLocaleString());
+      document.getElementById("checkHistory").innerHTML=check.join("<br>");
+      update();
+    };
+
+    let p=document.createElement("button");
+    p.innerText="Paid";
+    p.className="pay";
+    p.onclick=()=>{
+      pay.push(m+" - "+new Date().toLocaleString());
+      document.getElementById("payHistory").innerHTML=pay.join("<br>");
+      update();
+    };
+
+    let d=document.createElement("button");
+    d.innerText="Delete";
+    d.className="del";
+    d.onclick=()=>{
+      members=members.filter(x=>x!==m);
+      render();
+      update();
+    };
+
+    actions.appendChild(c);
+    actions.appendChild(p);
+    actions.appendChild(d);
+
+    li.appendChild(name);
+    li.appendChild(actions);
+
+    list.appendChild(li);
+  });
+}
+
+function addMember(){
+  let n=document.getElementById("name").value;
+  if(!n)return alert("Enter name");
+  members.push(n);
+  document.getElementById("name").value="";
+  render();
+  update();
+}
+</script>
+
+</body>
+</html>
